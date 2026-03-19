@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You ❤️</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap');
+
+        body {
+            font-family: 'Playfair Display', serif;
+            /* Dynamic animated gradient background */
+            background: linear-gradient(-45deg, #0f172a, #31112c, #1f0d22, #1a1025);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: #f8fafc;
+            overflow: hidden;
+            margin: 0;
+            height: 100vh;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .fade-transition {
+            transition: opacity 2.5s ease-in-out, transform 2.5s ease-in-out, filter 2.5s ease-in-out;
+        }
+
+        .hidden-state {
+            opacity: 0;
+            transform: scale(0.95) translateY(20px);
+            filter: blur(5px);
+            pointer-events: none;
+        }
+
+        .visible-state {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            filter: blur(0px);
+            pointer-events: auto;
+        }
+
+        .pulse-soft {
+            animation: pulseSoft 3s infinite;
+        }
+
+        @keyframes pulseSoft {
+            0%, 100% { opacity: 0.6; transform: scale(1); text-shadow: 0 0 10px rgba(255,192,203,0.3); }
+            50% { opacity: 1; transform: scale(1.05); text-shadow: 0 0 20px rgba(255,192,203,0.8); }
+        }
+
+        #photo-container {
+            transition: opacity 3s ease-in-out;
+        }
+
+        /* --- 3D Carousel Styles --- */
+        .carousel-container {
+            perspective: 1200px;
+            width: 100%;
+            height: 55vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .carousel {
+            position: relative;
+            width: 220px;
+            height: 320px;
+            transform-style: preserve-3d;
+            /* Slowed down to 50s for 17 images */
+            animation: rotateCarousel 50s linear infinite;
+        }
+
+        .carousel:hover {
+            animation-play-state: paused;
+        }
+
+        .carousel-item {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            transform-origin: center;
+            transform-style: preserve-3d;
+            /* 17 images = 360deg / 17 = 21.176deg per image. Z-axis expanded to fit 17 items. */
+            transform: rotateY(calc(var(--i) * 21.176deg)) translateZ(600px);
+            transition: filter 0.5s, box-shadow 0.5s, transform 0.5s;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            -webkit-box-reflect: below 15px linear-gradient(transparent, transparent, rgba(0,0,0,0.3));
+        }
+
+        .carousel-item:hover {
+            filter: brightness(1.2);
+            box-shadow: 0 0 30px rgba(255, 192, 203, 0.6);
+            cursor: pointer;
+        }
+
+        .carousel-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        @keyframes rotateCarousel {
+            0% { transform: rotateY(0deg); }
+            100% { transform: rotateY(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .carousel { width: 140px; height: 200px; }
+            /* Mobile translation adjusted for 17 images */
+            .carousel-item { transform: rotateY(calc(var(--i) * 21.176deg)) translateZ(380px); }
+            .carousel-container { height: 45vh; }
+        }
+
+        /* --- Floating Particles --- */
+        #particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .particle {
+            position: absolute;
+            background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, rgba(255,192,203,0) 70%);
+            border-radius: 50%;
+            animation: floatUp linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            20% { opacity: 0.5; transform: translateY(80vh) scale(1); }
+            80% { opacity: 0.5; }
+            100% { transform: translateY(-10vh) scale(0.5); opacity: 0; }
+        }
+
+        /* Music Indicator */
+        .music-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            height: 15px;
+        }
+        .bar {
+            width: 3px;
+            background-color: #fbcfe8;
+            border-radius: 2px;
+            animation: bounce 1s ease-in-out infinite alternate;
+        }
+        .bar:nth-child(2) { animation-delay: 0.2s; }
+        .bar:nth-child(3) { animation-delay: 0.4s; }
+        
+        @keyframes bounce {
+            0% { height: 4px; }
+            100% { height: 15px; }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center w-screen h-screen relative">
+
+    <!-- Floating Background Particles -->
+    <div id="particles"></div>
+
+    <!-- Music Indicator (Hidden initially) -->
+    <div id="music-indicator" class="absolute top-6 right-6 z-50 hidden items-center gap-2 px-4 py-2 bg-white/5 backdrop-blur-md rounded-full border border-white/10 opacity-0 transition-opacity duration-1000">
+        <span class="text-xs text-pink-200 tracking-widest uppercase opacity-80">Playing</span>
+        <div class="music-bars">
+            <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+        </div>
+    </div>
+
+    <!-- Step 1: Start Screen -->
+    <div id="start-screen" class="absolute inset-0 flex flex-col items-center justify-center cursor-pointer z-50 transition-all duration-1000 bg-black/40 backdrop-blur-sm">
+        <div class="w-24 h-24 mb-6 rounded-full bg-white/5 border border-white/20 flex items-center justify-center shadow-[0_0_30px_rgba(255,192,203,0.2)] pulse-soft">
+            <svg class="w-10 h-10 text-pink-200 ml-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </div>
+        <h1 class="text-3xl md:text-5xl font-light tracking-wide pulse-soft text-pink-100 drop-shadow-lg">Tap to open ❤️</h1>
+        <p class="mt-6 text-sm text-pink-200/60 font-sans tracking-[0.2em] uppercase">Please turn your volume up</p>
+    </div>
+
+    <!-- Step 2: Message Screen -->
+    <div id="message-container" class="absolute inset-0 flex items-center justify-center p-8 z-40 hidden">
+        <p id="message-text" class="text-3xl md:text-5xl leading-relaxed text-center font-style: italic text-pink-50 fade-transition hidden-state max-w-4xl drop-shadow-[0_0_15px_rgba(255,255,255,0.3)]"></p>
+    </div>
+
+    <!-- Step 3: Final Photo Screen with 3D Carousel -->
+    <div id="photo-container" class="absolute inset-0 flex flex-col items-center justify-center p-4 md:p-8 z-30 opacity-0 hidden bg-black/50 backdrop-blur-sm">
+        <h2 class="text-2xl md:text-4xl font-light mt-8 md:mt-4 text-pink-100 italic text-center drop-shadow-[0_0_10px_rgba(255,192,203,0.5)]">These are the moments that matter...</h2>
+        
+        <!-- 3D Rotating Carousel -->
+        <div class="carousel-container">
+            <div class="carousel">
+                                <div class="carousel-item" style="--i:1;"><img src="uploads/DSC_0181.JPG" alt="Our Memory" ></div>
+                <div class="carousel-item" style="--i:2;"><img src="uploads/DSC_0182.JPG" alt="Our Memory" ></div>
+                <div class="carousel-item" style="--i:3;"><img src="uploads/DSC_0592.JPG" alt="Our Memory" ></div>
+                <div class="carousel-item" style="--i:4;"><img src="uploads/DSC_0595.JPG" alt="Our Memory" ></div>
+                <div class="carousel-item" style="--i:5;"><img src="uploads/DSC_0716.JPG" alt="Our Memory" ></div>
+                <div class="carousel-item" style="--i:6;"><img src="uploads/IMG-20250313-WA0023.jpg" alt="Our Memory" ></div>
+                <div class="carousel-item" style="--i:7;"><img src="uploads/IMG_20241219_141244_313.jpg" alt="Our Memory"> </div>
+                <div class="carousel-item" style="--i:8;"><img src="uploads/IMG-20250313-WA0025.jpg" alt="Our Memory" ></div>
+                <div class="carousel-item" style="--i:9;"><img src="uploads/IMG-20250410-WA0013.jpg" alt="Our Memory" ></div>
+                <div class="carousel-item" style="--i:10;"><img src="uploads/IMG-20250410-WA0014.jpg" alt="Our Memory" ></div>
+                <div class="carousel-item" style="--i:11;"><img src="uploads/IMG_20241219_141245_962.jpg" alt="Our Memory"> </div>
+                <div class="carousel-item" style="--i:12;"><img src="uploads/IMG_20250609_123325_084@165887071.jpg" alt="Our Memory" ></div>
+                <div class="carousel-item" style="--i:13;"><img src="uploads/IMG_20250609_123600_396@-1691615037.jpg" alt="Our Memory" ></div>
+                <div class="carousel-item" style="--i:14;"><img src="uploads/IMG_20250813_131015_249.jpg" alt="Our Memory" ></div>
+                <div class="carousel-item" style="--i:15;"><img src="uploads/IMG_20251204_090634_897@-1311553633.jpg" alt="Our Memory" ></div>
+                <div class="carousel-item" style="--i:16;"><img src="uploads/IMG_20251204_091027_309@-319946366.jpg" alt="Our Memory" ></div>
+                <div class="carousel-item" style="--i:17;"><img src="uploads/IMG_20251204_091047_314@-688961830.jpg" alt="Our Memory"> </div>
+            </div>
+        </div>
+        
+        <p class="text-lg md:text-2xl text-pink-50/90 text-center max-w-2xl drop-shadow-md pb-8">
+            I love you more than words can ever say. <br/> 
+            Whenever your mind feels heavy, look at this. We will get through everything together.
+        </p>
+    </div>
+
+    <!-- Local Audio Player for Background Music -->
+    <audio id="bg-music" loop>
+        <source src="uploads/Humari_Dastaan_Ek_Safar_Pyaar_Ka_FULL_SONG_MusicGPT.mp3.mpeg" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // Generate floating background particles for a dynamic feel
+        const particleContainer = document.getElementById('particles');
+        for (let i = 0; i < 40; i++) {
+            let particle = document.createElement('div');
+            particle.classList.add('particle');
+            
+            // Random properties
+            let size = Math.random() * 8 + 2;
+            let left = Math.random() * 100;
+            let duration = Math.random() * 10 + 10;
+            let delay = Math.random() * 10;
+            
+            particle.style.width = `${size}px`;
+            particle.style.height = `${size}px`;
+            particle.style.left = `${left}%`;
+            particle.style.animationDuration = `${duration}s`;
+            particle.style.animationDelay = `${delay}s`;
+            
+            particleContainer.appendChild(particle);
+        }
+
+        // The comforting messages
+        const messages = [
+            "Hey love...",
+            "I know things feel really overwhelming right now.",
+            "And sometimes, your mind plays tricks on you...",
+            "Making everything feel dark and heavy.",
+            "Making you focus on the bad things.",
+            "But I am here. I am right here with you.",
+            "Take a deep breath for me.",
+            "Let go of those bad memories, just for a moment.",
+            "And let's look at what is real...",
+            "Our happiness. Our laughter. Our beautiful journey.",
+            "Look at us..."
+        ];
+
+        let currentMessageIndex = 0;
+        
+        const startScreen = document.getElementById('start-screen');
+        const messageContainer = document.getElementById('message-container');
+        const messageText = document.getElementById('message-text');
+        const photoContainer = document.getElementById('photo-container');
+        const musicIndicator = document.getElementById('music-indicator');
+        const bgMusic = document.getElementById('bg-music');
+
+        // Start the sequence when clicked
+        startScreen.addEventListener('click', () => {
+            // Fade out start screen
+            startScreen.style.opacity = '0';
+            startScreen.style.pointerEvents = 'none';
+            
+            // Start the local music
+            bgMusic.volume = 0.5; // Soft volume
+            bgMusic.play().catch(error => console.log("Audio play failed:", error));
+                
+            // Show music indicator
+            musicIndicator.classList.remove('hidden');
+            setTimeout(() => musicIndicator.style.opacity = '1', 500);
+
+            setTimeout(() => {
+                startScreen.classList.add('hidden');
+                messageContainer.classList.remove('hidden');
+                showNextMessage();
+            }, 1000);
+        });
+
+        // Function to cycle through the text messages
+        function showNextMessage() {
+            if (currentMessageIndex < messages.length) {
+                messageText.innerText = messages[currentMessageIndex];
+                
+                // Fade and scale in
+                messageText.classList.remove('hidden-state');
+                messageText.classList.add('visible-state');
+
+                // Wait, then fade out
+                setTimeout(() => {
+                    messageText.classList.remove('visible-state');
+                    messageText.classList.add('hidden-state');
+                    
+                    currentMessageIndex++;
+                    
+                    // Wait for fade out to complete before showing next message
+                    setTimeout(showNextMessage, 2500); 
+                }, 4500); 
+                
+            } else {
+                // All messages shown, reveal the stunning 3D photo carousel
+                messageContainer.classList.add('hidden');
+                photoContainer.classList.remove('hidden');
+                
+                // Fade in the background container smoothly
+                setTimeout(() => {
+                    photoContainer.style.opacity = '1';
+                }, 100);
+            }
+        }
+    </script>
+</body>
+</html>
